@@ -1,0 +1,957 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Rule-based Fake News Detector — Enhanced UI</title>
+  <style>
+    :root {
+      --bg-start: #0f172a;
+      --bg-end: #1e293b;
+      --glass: rgba(255, 255, 255, 0.08);
+      --glass-hover: rgba(255, 255, 255, 0.12);
+      --border: rgba(255, 255, 255, 0.15);
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --accent: #6366f1;
+      --accent-hover: #4f46e5;
+      --success: #10b981;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+      --shadow-lg: 0 20px 60px rgba(0, 0, 0, 0.5);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: linear-gradient(135deg, var(--bg-start) 0%, var(--bg-end) 100%);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(circle at 20% 50%, rgba(99, 102, 241, 0.1) 0%, transparent 50%),
+        radial-gradient(circle at 80% 80%, rgba(236, 72, 153, 0.1) 0%, transparent 50%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 40px 20px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .branding {
+      position: fixed;
+      top: 20px;
+      left: 20px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      animation: fadeInLeft 0.8s ease;
+    }
+
+    .branding::before {
+      content: '✨';
+      font-size: 16px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 50px;
+      animation: fadeInDown 0.8s ease;
+    }
+
+    h1 {
+      font-size: 42px;
+      font-weight: 800;
+      background: linear-gradient(135deg, #a78bfa 0%, #ec4899 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 12px;
+      letter-spacing: -1px;
+    }
+
+    .lead {
+      color: var(--text-muted);
+      font-size: 15px;
+      max-width: 600px;
+      margin: 0 auto 24px;
+    }
+
+    .controls {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      margin-top: 24px;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      padding: 12px 28px;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 14px;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    button::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 0;
+      height: 0;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.3);
+      transform: translate(-50%, -50%);
+      transition: width 0.6s, height 0.6s;
+    }
+
+    button:active::before {
+      width: 300px;
+      height: 300px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent) 0%, #8b5cf6 100%);
+      color: white;
+      box-shadow: 0 4px 16px rgba(99, 102, 241, 0.4);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(99, 102, 241, 0.5);
+    }
+
+    .btn-muted {
+      background: var(--glass);
+      color: var(--text);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(10px);
+    }
+
+    .btn-muted:hover {
+      background: var(--glass-hover);
+      border-color: rgba(255, 255, 255, 0.25);
+    }
+
+    main {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      gap: 24px;
+      animation: fadeInUp 0.8s ease;
+    }
+
+    .card {
+      background: var(--glass);
+      backdrop-filter: blur(20px);
+      border-radius: 24px;
+      padding: 28px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      transition: all 0.3s ease;
+    }
+
+    .card:hover {
+      box-shadow: var(--shadow-lg);
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    label {
+      display: block;
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: var(--text);
+    }
+
+    input[type=text],
+    textarea {
+      width: 100%;
+      padding: 14px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      font-size: 14px;
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+      transition: all 0.3s ease;
+      font-family: inherit;
+    }
+
+    input[type=text]:focus,
+    textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      background: rgba(255, 255, 255, 0.08);
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+    }
+
+    input[type=text]::placeholder,
+    textarea::placeholder {
+      color: var(--text-muted);
+    }
+
+    textarea {
+      min-height: 220px;
+      resize: vertical;
+    }
+
+    .input-group {
+      margin-bottom: 18px;
+    }
+
+    .rule-list {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .rule {
+      padding: 16px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      transition: all 0.3s ease;
+    }
+
+    .rule:hover {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.25);
+      transform: translateY(-2px);
+    }
+
+    .rule-name {
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+
+    .rule-desc {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.5;
+      margin-bottom: 10px;
+    }
+
+    .rule-weight {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: rgba(99, 102, 241, 0.2);
+      color: var(--accent);
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .section-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .section-badge {
+      font-size: 11px;
+      color: var(--text-muted);
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 20px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 15px;
+      margin-bottom: 20px;
+    }
+
+    .status-good {
+      background: rgba(16, 185, 129, 0.15);
+      color: var(--success);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+
+    .status-bad {
+      background: rgba(239, 68, 68, 0.15);
+      color: var(--danger);
+      border: 1px solid rgba(239, 68, 68, 0.3);
+    }
+
+    .status-mid {
+      background: rgba(245, 158, 11, 0.15);
+      color: var(--warn);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+    }
+
+    .score-circle {
+      width: 120px;
+      height: 120px;
+      margin: 0 auto 20px;
+      position: relative;
+    }
+
+    .score-circle svg {
+      transform: rotate(-90deg);
+    }
+
+    .score-circle-bg {
+      fill: none;
+      stroke: rgba(255, 255, 255, 0.1);
+      stroke-width: 8;
+    }
+
+    .score-circle-progress {
+      fill: none;
+      stroke-width: 8;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 1s ease;
+    }
+
+    .score-text {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      text-align: center;
+    }
+
+    .score-value {
+      font-size: 28px;
+      font-weight: 800;
+      display: block;
+    }
+
+    .score-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .matched-section {
+      margin-top: 24px;
+    }
+
+    .match-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      padding: 14px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      margin-bottom: 10px;
+      transition: all 0.3s ease;
+    }
+
+    .match-item:hover {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.25);
+    }
+
+    .match-item-content {
+      flex: 1;
+    }
+
+    .match-item-name {
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    .match-item-desc {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      line-height: 1.4;
+    }
+
+    .match-item-evidence {
+      font-size: 11px;
+      color: var(--text-muted);
+      padding: 6px 10px;
+      background: rgba(0, 0, 0, 0.2);
+      border-radius: 6px;
+      display: inline-block;
+    }
+
+    .match-item-score {
+      font-weight: 800;
+      font-size: 20px;
+      color: var(--danger);
+    }
+
+    .history-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.03);
+      margin-bottom: 8px;
+      transition: all 0.3s ease;
+    }
+
+    .history-item:hover {
+      background: rgba(255, 255, 255, 0.06);
+      border-color: rgba(255, 255, 255, 0.25);
+    }
+
+    .history-meta {
+      font-size: 13px;
+      flex: 1;
+    }
+
+    .history-title {
+      font-weight: 700;
+      color: var(--text);
+      max-width: 220px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-bottom: 4px;
+    }
+
+    .history-date {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .history-label {
+      font-size: 11px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.08);
+      font-weight: 600;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    footer {
+      margin-top: 40px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 13px;
+      padding: 20px;
+      border-top: 1px solid var(--border);
+      animation: fadeIn 1s ease;
+    }
+
+    /* Modal */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+
+    .modal-overlay.active {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    .modal {
+      background: var(--glass);
+      backdrop-filter: blur(20px);
+      border-radius: 20px;
+      padding: 32px;
+      max-width: 400px;
+      width: 90%;
+      box-shadow: var(--shadow-lg);
+      border: 1px solid var(--border);
+      transform: scale(0.9) translateY(20px);
+      transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .modal-overlay.active .modal {
+      transform: scale(1) translateY(0);
+    }
+
+    .modal-icon {
+      width: 56px;
+      height: 56px;
+      margin: 0 auto 20px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      background: rgba(239, 68, 68, 0.15);
+      border: 2px solid rgba(239, 68, 68, 0.3);
+    }
+
+    .modal-title {
+      font-size: 20px;
+      font-weight: 700;
+      text-align: center;
+      margin-bottom: 12px;
+      color: var(--text);
+    }
+
+    .modal-message {
+      font-size: 14px;
+      text-align: center;
+      color: var(--text-muted);
+      line-height: 1.6;
+      margin-bottom: 24px;
+    }
+
+    .modal-button {
+      width: 100%;
+    }
+
+    /* Animations */
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+      }
+
+      to {
+        opacity: 1;
+      }
+    }
+
+    @keyframes fadeInDown {
+      from {
+        opacity: 0;
+        transform: translateY(-20px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes fadeInLeft {
+      from {
+        opacity: 0;
+        transform: translateX(-20px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+      main {
+        grid-template-columns: 1fr;
+      }
+
+      .rule-list {
+        grid-template-columns: 1fr;
+      }
+
+      h1 {
+        font-size: 32px;
+      }
+
+      .branding {
+        position: static;
+        justify-content: center;
+        margin-bottom: 20px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="branding">Made by Krimika Chaudhary</div>
+
+  <div class="container">
+    <header>
+      <h1>Rule-based Fake News Detector</h1>
+      <p class="lead">Explainable rule engine with client-side analysis — transparency in every detection</p>
+      <div class="controls">
+        <button id="resetBtn" class="btn-muted">Reset</button>
+        <button id="analyzeBtn" class="btn-primary">Analyze</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="card">
+        <div class="input-group">
+          <label for="title">Headline *</label>
+          <input id="title" type="text" placeholder="Enter article headline" />
+        </div>
+
+        <div class="input-group">
+          <label for="url">Source URL (optional)</label>
+          <input id="url" type="text" placeholder="https://example.com/article" />
+        </div>
+
+        <div class="input-group">
+          <label for="body">Article Text *</label>
+          <textarea id="body" placeholder="Paste article body or excerpt here"></textarea>
+        </div>
+
+        <div style="display:flex;gap:12px;margin-bottom:24px">
+          <button id="analyzeBtn2" class="btn-primary">Analyze</button>
+          <button id="copyReportBtn" class="btn-muted">Copy JSON Report</button>
+        </div>
+
+        <div class="section-header">
+          <h3 class="section-title">Built-in Rules</h3>
+        </div>
+        <div class="rule-list" id="rulesList"></div>
+      </section>
+
+      <aside class="card">
+        <div class="section-header">
+          <h3 class="section-title">Analysis</h3>
+          <div class="section-badge">Explainable · Client-only</div>
+        </div>
+
+        <div id="analysisArea">
+          <div class="empty-state">No analysis yet. Fill in the fields and click <strong>Analyze</strong>.</div>
+        </div>
+
+        <div style="margin-top:24px">
+          <h4 class="section-title" style="margin-bottom:12px">Recent Checks</h4>
+          <div id="historyArea"></div>
+        </div>
+      </aside>
+    </main>
+
+    <footer>
+      Demo: rule-based detection is explainable but limited. For production, combine with fact-check APIs, metadata
+      checks, and human review.
+    </footer>
+  </div>
+
+  <!-- Modal -->
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal">
+      <div class="modal-icon">⚠️</div>
+      <h3 class="modal-title">Missing Required Fields</h3>
+      <p class="modal-message">Please fill all required fields before running analysis.</p>
+      <button class="btn-primary modal-button" id="modalCloseBtn">Got it</button>
+    </div>
+  </div>
+
+  <script>
+    // ===================== RULES ===================== //
+    const sampleRules = [
+      {
+        id: "sensational-words",
+        name: "Sensational / Clickbait Words",
+        weight: 3,
+        description:
+          "Looks for over-the-top buzzwords typical in clickbait headlines.",
+        test: (text) => {
+          const keys = [
+            "shocking",
+            "unbelievable",
+            "you won't believe",
+            "crazy",
+            "insane",
+            "miracle",
+          ];
+          const hits = keys.filter((k) => text.toLowerCase().includes(k));
+          return { match: hits.length > 0, evidence: hits };
+        },
+      },
+
+      {
+        id: "all-caps",
+        name: "Excessive CAPITAL Letters",
+        weight: 2,
+        description: "Detects unnatural use of all-caps words.",
+        test: (text) => {
+          const words = text.split(" ");
+          const caps = words.filter(
+            (w) => w.length > 3 && w === w.toUpperCase()
+          );
+          return { match: caps.length > 0, evidence: caps };
+        },
+      },
+
+      {
+        id: "too-many-exclamations",
+        name: "Too Many Exclamation Marks",
+        weight: 1,
+        description: "Flags content with excessive '!!!', which is a fake-news pattern.",
+        test: (text) => {
+          const count = (text.match(/!/g) || []).length;
+          return { match: count > 3, evidence: [`Count: ${count}`] };
+        },
+      },
+
+      {
+        id: "fake-phrases",
+        name: "Typical Fake News Phrases",
+        weight: 4,
+        description: "Detects phrases commonly found in misinformation posts.",
+        test: (text) => {
+          const keys = ["breaking", "urgent", "alert", "government leaked"];
+          const hits = keys.filter((k) => text.toLowerCase().includes(k));
+          return { match: hits.length > 0, evidence: hits };
+        },
+      },
+    ]
+
+    // ===================== UI POPULATE (RULES LIST) ===================== //
+    const rulesList = document.getElementById("rulesList");
+    rulesList.innerHTML = sampleRules
+      .map(
+        (r) => `
+<div class="rule">
+  <div class="rule-name">${r.name}</div>
+  <div class="rule-desc">${r.description}</div>
+  <div class="rule-weight">Weight: ${r.weight}</div>
+</div>`
+      )
+      .join("");
+
+    // ===================== ANALYSIS LOGIC ===================== //
+
+    const analyzeBtn = document.getElementById("analyzeBtn");
+    const analyzeBtn2 = document.getElementById("analyzeBtn2");
+    const resetBtn = document.getElementById("resetBtn");
+    const copyBtn = document.getElementById("copyReportBtn");
+
+    const titleInput = document.getElementById("title");
+    const urlInput = document.getElementById("url");
+    const bodyInput = document.getElementById("body");
+
+    const analysisArea = document.getElementById("analysisArea");
+    const historyArea = document.getElementById("historyArea");
+
+    let lastReport = null;
+
+    // Modal
+    const modal = document.getElementById("modalOverlay");
+    document.getElementById("modalCloseBtn").onclick = () =>
+      modal.classList.remove("active");
+
+    // Validate required
+    function validateFields() {
+      if (!titleInput.value.trim() || !bodyInput.value.trim()) {
+        modal.classList.add("active");
+        return false;
+      }
+      return true;
+    }
+
+    // Run analysis
+    function runAnalysis() {
+      if (!validateFields()) return;
+
+      const text = (titleInput.value + " " + bodyInput.value).trim();
+
+      let totalWeight = 0;
+      let maxWeight = 0;
+      let matches = [];
+
+      sampleRules.forEach((rule) => {
+        maxWeight += rule.weight;
+        const res = rule.test(text);
+        if (res.match) {
+          totalWeight += rule.weight;
+          matches.push({
+            id: rule.id,
+            name: rule.name,
+            desc: rule.description,
+            weight: rule.weight,
+            evidence: res.evidence,
+          });
+        }
+      });
+
+      const score = Math.round((totalWeight / maxWeight) * 100);
+
+      lastReport = {
+        title: titleInput.value,
+        url: urlInput.value,
+        body: bodyInput.value,
+        score,
+        matchedRules: matches,
+        timestamp: new Date().toISOString(),
+      };
+
+      updateUI(score, matches);
+      saveHistory(lastReport);
+    }
+
+    // ================== UI UPDATE ================== //
+    function updateUI(score, matches) {
+      const status =
+        score < 30
+          ? "status-good"
+          : score < 60
+            ? "status-mid"
+            : "status-bad";
+
+      analysisArea.innerHTML = `
+    <div class="status-pill ${status}">
+      Score: ${score}% — ${score < 30 ? "Likely Real" : score < 60 ? "Suspicious" : "Likely Fake"
+        }
+    </div>
+
+    <div class="score-circle">
+      <svg width="120" height="120">
+        <circle cx="60" cy="60" r="50" class="score-circle-bg" />
+        <circle cx="60" cy="60" r="50" 
+          class="score-circle-progress" 
+          stroke="${score < 30 ? "#10b981" : score < 60 ? "#f59e0b" : "#ef4444"
+        }"
+          stroke-dasharray="${2 * Math.PI * 50}"
+          stroke-dashoffset="${((100 - score) / 100) * 2 * Math.PI * 50}"
+        />
+      </svg>
+
+      <div class="score-text">
+        <span class="score-value">${score}%</span>
+        <span class="score-label">Risk Score</span>
+      </div>
+    </div>
+
+    <div class="matched-section">
+      <h4 class="section-title">Matched Rules</h4>
+      ${matches.length === 0
+          ? `<div class="empty-state">No rules triggered.</div>`
+          : matches
+            .map(
+              (m) => `
+      <div class="match-item">
+        <div class="match-item-content">
+          <div class="match-item-name">${m.name}</div>
+          <div class="match-item-desc">${m.desc}</div>
+          <div class="match-item-evidence">Evidence: ${m.evidence.join(
+                ", "
+              )}</div>
+        </div>
+        <div class="match-item-score">+${m.weight}</div>
+      </div>`
+            )
+            .join("")
+        }
+    </div>
+  `;
+    }
+
+    // =============== HISTORY =============== //
+    function saveHistory(item) {
+      let history = JSON.parse(localStorage.getItem("fakeNewsHistory") || "[]");
+      history.unshift(item);
+      history = history.slice(0, 10);
+      localStorage.setItem("fakeNewsHistory", JSON.stringify(history));
+      renderHistory();
+    }
+
+    function renderHistory() {
+      const history = JSON.parse(localStorage.getItem("fakeNewsHistory") || "[]");
+      if (history.length === 0) {
+        historyArea.innerHTML = `<div class="empty-state">No checks yet.</div>`;
+        return;
+      }
+
+      historyArea.innerHTML = history
+        .map(
+          (h) => `
+<div class="history-item">
+  <div class="history-meta">
+    <div class="history-title">${h.title}</div>
+    <div class="history-date">${new Date(
+            h.timestamp
+          ).toLocaleString()}</div>
+  </div>
+  <div class="history-label">${h.score}%</div>
+</div>`
+        )
+        .join("");
+    }
+    renderHistory();
+
+    // =============== BUTTON EVENTS =============== //
+    analyzeBtn.onclick = runAnalysis;
+    analyzeBtn2.onclick = runAnalysis;
+
+    resetBtn.onclick = () => {
+      titleInput.value = "";
+      urlInput.value = "";
+      bodyInput.value = "";
+      analysisArea.innerHTML =
+        `<div class="empty-state">No analysis yet. Fill in the fields and click <strong>Analyze</strong>.</div>`;
+    };
+
+    copyBtn.onclick = () => {
+      if (!lastReport) return;
+      navigator.clipboard.writeText(JSON.stringify(lastReport, null, 2));
+      copyBtn.innerText = "Copied!";
+      setTimeout(() => (copyBtn.innerText = "Copy JSON Report"), 1500);
+    };
+  </script>
+</body>
+
+</html>
